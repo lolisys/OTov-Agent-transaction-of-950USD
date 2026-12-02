@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OTov Wallet Agent International Portal</title>
+    <style>
+        /* --- GLOBAL RESETS & VARIABLES --- */
+        :root { 
+            --airtel-red: #e60000; 
+            --selar-blue: #002d5b; 
+            --bg-soft: #eef3f8; 
+            --gold: #ffb400; 
+            --glass: rgba(255, 255, 255, 0.98); 
+            --OTovwallet-blue: #2374b6;
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+        }
+        
+        body { 
+            background-color: #12161f; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .mobile-container { 
+            width: 100%; 
+            max-width: 400px; 
+            background: white; 
+            min-height: 100vh; 
+            box-shadow: 0 14px 45px rgba(0,0,0,0.55); 
+            position: relative; 
+            overflow-x: hidden; 
+        }
+        
+        .hidden { display: none !important; }
+
+        /* --- WELCOME VIEW (OTov-WALLET) --- */
+        #welcome-view { 
+            background: linear-gradient(165deg, #2a85cf 0%, var(--OTovwallet-blue) 55%, #19568a 100%); 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            padding: 40px 25px; 
+        }
+        .welcome-top { 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            margin-top: -10vh;
+        }
+        .welcome-logo { 
+            width: 110px; 
+            height: 110px; 
+            margin-bottom: 25px; 
+            filter: drop-shadow(0 8px 18px rgba(0,0,0,0.22));
+        }
+        .welcome-title { 
+            color: white; 
+            font-size: 2.2rem; 
+            font-weight: 600; 
+            margin-bottom: 12px; 
+            letter-spacing: 0.5px;
+        }
+        .welcome-subtitle { 
+            color: white; 
+            font-size: 0.95rem; 
+            text-align: center; 
+            line-height: 1.5; 
+            opacity: 0.92; 
+        }
+        .welcome-buttons { 
+            display: flex; 
+            gap: 15px; 
+            width: 100%; 
+            margin-bottom: 20px; 
+        }
+        .welcome-buttons button { 
+            flex: 1; 
+            padding: 16px; 
+            font-size: 0.95rem; 
+            font-weight: 600; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+        .welcome-buttons button:active { transform: scale(0.98); opacity: 0.85; }
+        .btn-register { 
+            background: rgba(255, 255, 255, 0.08); 
+            border: 1px solid rgba(255, 255, 255, 0.65); 
+            color: white; 
+        }
+        .btn-signin { 
+            background: white; 
+            border: none; 
+            color: var(--OTovwallet-blue); 
+            box-shadow: 0 6px 16px rgba(0,0,0,0.16);
+        }
+        
+        /* --- LOGIN VIEW --- */
+        #login-view { background-color: var(--bg-soft); min-height: 100vh; padding-bottom: 28px; }
+        .intl-header-box { font-size: 0.62rem; color: #556070; text-align: right; padding: 12px; line-height: 1.35; background: white; border-bottom: 1px solid #e3e8ef; }
+        .login-hero { text-align: center; padding: 24px 16px 18px; }
+        .airtel-logo-red { color: var(--airtel-red); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.4px; line-height: 1.25; }
+        .login-card { margin: 0 20px; background: white; padding: 24px 22px; border-radius: 22px; box-shadow: 0 10px 26px rgba(0,45,91,0.08); border: 1px solid #e8eef5; }
+        .login-card label { display: block; font-size: 0.7rem; font-weight: 700; color: #6c7a89; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .login-card input { width: 100%; padding: 13px 14px; margin-bottom: 14px; border-radius: 12px; border: 1.5px solid #e2e8f0; box-sizing: border-box; font-size: 0.95rem; background: #fafcff; transition: border-color 0.2s, box-shadow 0.2s; }
+        .login-card input:focus { outline: none; border-color: var(--selar-blue); background: #fff; box-shadow: 0 0 0 3px rgba(0,45,91,0.08); }
+        .btn-access { width: 100%; padding: 15px; background: linear-gradient(135deg, #ff1e1e 0%, #c80000 100%); color: white; border: none; border-radius: 30px; font-weight: 800; cursor: pointer; font-size: 0.95rem; box-shadow: 0 8px 18px rgba(230,0,0,0.28); }
+
+        /* --- DASHBOARD VIEW --- */
+        .dash-header { background: linear-gradient(145deg, #07386b 0%, var(--selar-blue) 100%); color: white; padding: 20px 20px 32px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; box-shadow: 0 8px 20px rgba(0,45,91,0.18); }
+        .blink { animation: blinker 1.2s linear infinite; display: inline-block; }
+        @keyframes blinker { 50% { opacity: 0.2; } }
+        .balance-section { background: white; margin: -22px 20px 0; padding: 20px 18px; border-radius: 18px; box-shadow: 0 10px 24px rgba(0,0,0,0.1); text-align: center; border: 1px solid #edf2f7; }
+        .swap-pending-box { margin-top: 12px; background: linear-gradient(90deg, #fff8eb 0%, #eef5fc 100%); border: 1px solid #d7e5f5; border-radius: 12px; padding: 9px 12px; font-size: 0.74rem; font-weight: 700; color: var(--selar-blue); line-height: 1.4; }
+        
+        /* --- GRID --- */
+        .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 22px 20px; }
+        .service-item { text-align: center; cursor: pointer; text-decoration: none; transition: transform 0.15s ease; }
+        .service-item:active { transform: scale(0.96); }
+        .icon-circ { width: 55px; height: 55px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 22px; box-shadow: 0 6px 14px rgba(0,0,0,0.06); }
+        .bg-transfer { background: #e3f2fd; color: #1976d2; } .bg-withdraw { background: #fff3e0; color: #f57c00; } 
+        .bg-bills { background: #fce4ec; color: #d81b60; } .bg-browser { background: #e8f5e9; color: #388e3c; }  
+        .bg-special { background: #f3e5f5; color: #7b1fa2; } .bg-rates { background: #fffde7; color: #fbc02d; }    
+        .service-label { font-size: 0.66rem; font-weight: 700; color: #4a5568; }
+
+        /* --- NOTIFICATIONS / OVERLAYS --- */
+        .overlay { position: fixed; inset: 0; background: rgba(10,18,30,0.62); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
+        .notif-card { background: var(--glass); border-radius: 26px; padding: 24px 20px; border: 2px solid var(--airtel-red); width: 100%; max-width: 364px; box-shadow: 0 22px 52px rgba(0,0,0,0.35); text-align: center; max-height: 92vh; overflow-y: auto; }
+        .official-note { background: linear-gradient(135deg, #ffffff 0%, #f3f8ff 100%); border-left: 5px solid var(--selar-blue); border-top: 1px solid #e4edf7; border-right: 1px solid #e4edf7; border-bottom: 1px solid #e4edf7; border-radius: 14px; text-align: left; padding: 16px; font-size: 0.77rem; margin: 18px 20px 8px; line-height: 1.6; box-shadow: 0 6px 16px rgba(0,45,91,0.07); color: #222; }
+        .btn-ok { background: linear-gradient(135deg, #ff1e1e 0%, #c80000 100%); color: white; border: none; padding: 13px 24px; border-radius: 22px; font-weight: 700; margin-top: 14px; cursor: pointer; width: 100%; font-size: 0.9rem; box-shadow: 0 6px 14px rgba(230,0,0,0.24); }
+        .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+        
+        .spinner { width: 42px; height: 42px; border: 4px solid #eef2f7; border-top: 4px solid var(--airtel-red); border-radius: 50%; animation: spin 0.9s linear infinite; margin: 12px auto 15px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* --- TABLES / LISTS --- */
+        .rate-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 10px; }
+        .rate-table td { padding: 8px; border-bottom: 1px solid #eee; }
+
+        /* --- EMBEDDED RECEIPT SECTION STYLING --- */
+        .receipt-section-wrapper {
+            margin: 15px 20px 25px 20px;
+            border: 1px solid #dcdcdc;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+        .top-banner { background-color: #0d233a; padding: 10px 12px; }
+        .top-banner-inner { border: 1px solid #4a7a56; padding: 6px 10px; }
+        .top-banner-text { color: #5cb85c; font-weight: bold; font-size: 11px; letter-spacing: 0.5px; }
+        .receipt-body { padding: 12px; background-color: #ffffff; display: flex; flex-direction: column; gap: 10px; }
+        .receipt-header-card { background-color: #0e2e54; color: #ffffff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .receipt-for { font-size: 11px; color: #a0b2c6; margin-bottom: 2px; }
+        .success-title { font-size: 14px; font-weight: 700; line-height: 1.2; }
+        .reference-box { text-align: right; }
+        .reference-label { font-size: 10px; color: #a0b2c6; }
+        .reference-number { font-size: 12px; font-weight: bold; letter-spacing: 0.5px; }
+        .receipt-details-card { background-color: #fbf7ee; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+        .data-group { display: flex; flex-direction: column; }
+        .label { font-size: 11px; color: #7a7a7a; margin-bottom: 1px; }
+        .value { font-size: 13px; font-weight: bold; color: #222222; }
+        .overlap-container { position: relative; height: 18px; }
+        .value-base { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: bold; color: #222222; }
+        .value-overlap { position: absolute; left: 78px; top: 0; font-size: 13px; font-weight: bold; color: #222222; }
+        .amount-row { font-size: 13px; font-weight: bold; }
+        .currency-usd { color: #222222; } .amount-usd { color: #428bca; } .separator { color: #222222; }
+        .amount-ugx { color: #428bca; } .currency-ugx { color: #222222; }
+        .status-success { color: #5cb85c; font-size: 13px; font-weight: bold; }
+        .total-box-container { margin-top: 5px; align-self: flex-start; }
+        .total-box { border: 1px solid #dcdcdc; background-color: #ffffff; padding: 4px 12px; display: flex; flex-direction: column; align-items: flex-end; min-width: 140px; }
+        .total-label { font-size: 10px; color: #7a7a7a; margin-bottom: 2px; width: 100%; text-align: right; }
+        .total-amount-wrapper { display: flex; align-items: center; gap: 4px; }
+        .flag-icon { width: 16px; height: 11px; }
+        .total-final-value { font-size: 14px; font-weight: bold; color: #111111; }
+
+        /* --- AGENT VERIFICATION & FX POPUP CLASSES --- */
+        .img-popup-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 30px;
+            border: 2.5px solid var(--airtel-red);
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 364px;
+            text-align: left;
+            box-shadow: 0 20px 48px rgba(0,0,0,0.28);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .img-popup-title {
+            color: #052d5b;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+            border-bottom: 1.5px solid #eaeaea;
+            padding-bottom: 8px;
+        }
+        .img-popup-sub {
+            color: #d9534f;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+        .img-popup-text {
+            font-size: 0.8rem;
+            color: #333;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+        .serial-heading {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--selar-blue);
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+        .serial-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            background: #f8fafc;
+        }
+        .serial-input:focus {
+            outline: none;
+            border-color: var(--selar-blue);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(0,45,91,0.08);
+        }
+        .img-btn-reg {
+            background: linear-gradient(135deg, #ff1e1e 0%, #c80000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 13px 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            flex: 1.25;
+            text-align: center;
+            text-decoration: none;
+            line-height: 1.25;
+            box-shadow: 0 6px 14px rgba(230,0,0,0.22);
+        }
+        .img-btn-lat {
+            background-color: #eef2f6;
+            color: #111;
+            border: 1px solid #d8e0e8;
+            border-radius: 12px;
+            padding: 13px 10px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            flex: 0.75;
+            text-align: center;
+        }
+        .fx-info-card {
+            background: linear-gradient(135deg, #f5f9ff 0%, #eef4fb 100%);
+            border: 1px solid #d5e2f0;
+            border-left: 4px solid var(--selar-blue);
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin: 10px 0 12px;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: #222;
+        }
+        .unsuccessful-card {
+            background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+            border-radius: 26px;
+            border: 2.5px solid #d9534f;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 364px;
+            text-align: center;
+            box-shadow: 0 18px 42px rgba(217, 83, 79, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    
+    <!-- WELCOME VIEW -->
+    <div id="welcome-view">
+        <div class="welcome-top">
+            <svg class="welcome-logo" viewBox="0 0 100 100">
+                <path d="M 50 10 L 95 90 L 50 65 L 5 90 Z" fill="white" />
+            </svg>
+            <h1 class="welcome-title">OTov-Wallet</h1>
+            <p class="welcome-subtitle">Manage all Transactions easily<br>in one place</p>
+        </div>
+        <div class="welcome-buttons">
+            <button class="btn-register" onclick="proceedToLogin()">Register</button>
+            <button class="btn-signin" onclick="proceedToLogin()">Sign in</button>
+        </div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="hidden">
+        <div class="intl-header-box">
+            <b>OTov Agent Invoice International</b><br>
+            Plot Z, USA, Chicago, Brooklyn Street Road, P.O. Box 25630 - Chicago<br>
+            +1 - USA
+        </div>
+        <div class="login-hero">
+            <div class="airtel-logo-red">OTov Transaction/ Agent Transfer</div>
+            <p style="font-size: 0.75rem; color: #7a8899; font-weight: bold; margin-top: 4px;">OTov AGENT PORTAL</p>
+        </div>
+        <div class="login-card">
+            <label>Full Name</label>
+            <input type="text" id="m-name" placeholder="Enter Full Name">
+            
+            <label>Phone Number</label>
+            <input type="text" id="m-phone" placeholder="Enter Phone Number">
+
+            <label>Country of Origin</label>
+            <input type="text" id="m-country" placeholder="Enter Country of Origin">
+            
+            <label>Create Agent Password</label>
+            <input type="password" id="m-pin" placeholder="••••••••">
+            
+            <button class="btn-access" onclick="startVerification()">Access Dashboard</button>
+        </div>
+    </div>
+
+    <!-- VERIFYING SPINNER -->
+    <div id="notif-verifying" class="overlay hidden">
+        <div class="notif-card">
+            <div class="airtel-logo-red" style="font-size: 1.9rem;">OTov</div>
+            <div class="spinner"></div>
+            <p id="verifying-text" style="font-size: 0.85rem; color: #444; font-weight: 500;"></p>
+        </div>
+    </div>
+
+    <!-- SWAP SIM NOTIFICATION -->
+    <div id="notif-sim-success" class="overlay hidden">
+        <div class="notif-card">
+            <div style="font-size: 2rem; margin-bottom: 10px;">✅</div>
+            <b style="color: var(--selar-blue); font-size: 0.88rem;">SWAP YOUR OTov WALLET ACCOUNT TO AGENT WALLET MERCHANT ACCOUNT</b>
+            <p id="success-user-text" style="font-size: 0.8rem; margin: 15px 0; color: #555;"></p>
+            <p style="font-size: 0.75rem; color: #28a745; font-weight: bold;">To start receiving money in different currency</p>
+            <button class="btn-ok" onclick="showDashboardAfterSuccess()">okay i have understood</button>
+        </div>
+    </div>
+
+    <!-- DEPOSIT NOTIFICATION -->
+    <div id="notif-deposit" class="overlay hidden">
+        <div class="notif-card">
+            <div style="font-size: 2rem; margin-bottom: 10px;">💰</div>
+            <b style="color: #28a745; font-size: 1rem;">DEPOSIT DETECTED</b>
+            <p style="font-size: 0.85rem; color: #333; margin: 15px 0; line-height: 1.4;">
+                <b>Lolikishee USA CHICAGO</b><br>
+                Amount: <span style="color:var(--airtel-red); font-weight:900;">950USD</span><br>
+                via OTov Agent Transaction System
+            </p>
+            <button class="btn-ok" onclick="closeDepositNotif()">ok i have understood</button>
+        </div>
+    </div>
+
+    <!-- OTOV AGENT SERIAL VERIFICATION POPUP -->
+    <div id="otov-image-popup" class="overlay hidden">
+        <div class="img-popup-card">
+            <div class="img-popup-title">OTOV AGENT ACCOUNT</div>
+            <div class="img-popup-sub">SIM CARD NOT VERIFIED ON OTov SWAP WITH OTov AGENT ACCOUNT</div>
+            <div class="img-popup-text">
+                Currently Work on UGANDA<span class="blink">🇺🇬</span>, EGYPT<span class="blink">🇪🇬</span>, SOUTH AFRICA<span class="blink">🇿🇦</span>.
+            </div>
+            <div class="img-popup-text" style="margin-bottom: 10px;">
+                <span id="popup-user-credentials" style="color: #002d5b; font-weight: 700;"></span>
+            </div>
+
+            <div class="serial-heading">Fill in Valid Agent Merchant Serial Number</div>
+            <input type="text" id="agent-serial-input" class="serial-input" placeholder="Enter Agent Merchant Serial Number">
+            
+            <div class="btn-row">
+                <button type="button" class="img-btn-reg" onclick="verifyAgentSerial()">Verify Account Now</button>
+                <button type="button" class="img-btn-lat" onclick="dismissAndLoopPopup()">Later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INVALID SERIAL NOTIFICATION -->
+    <div id="notif-invalid-serial" class="overlay hidden">
+        <div class="unsuccessful-card">
+            <div style="font-size: 2rem; margin-bottom: 8px;">⚠️</div>
+            <b style="color: #d9534f; font-size: 0.96rem; display: block; margin-bottom: 10px;">INVALID SERIAL NUMBER</b>
+            <p style="font-size: 0.82rem; color: #222; line-height: 1.55; margin-bottom: 12px;">
+                Invalid Serial number Contact OTov Agent System Or the sender to provide valide Serial number to Allow the access of your OTov Agent account to initiate the transaction to your local currency
+            </p>
+            <button class="btn-ok" onclick="backToSerialPopup()">okay I have understood</button>
+        </div>
+    </div>
+
+    <!-- VALID SERIAL VERIFIED NOTIFICATION -->
+    <div id="notif-serial-verified" class="overlay hidden">
+        <div class="notif-card" style="border-color: #28a745;">
+            <div style="font-size: 2rem; margin-bottom: 10px;">✅</div>
+            <b style="color: #1e7e34; font-size: 0.92rem; display: block; margin-bottom: 10px;">AGENT ACCOUNT VERIFIED</b>
+            <p id="serial-verified-message" style="font-size: 0.82rem; color: #222; line-height: 1.55; margin: 12px 0; font-weight: 600;"></p>
+            <button class="btn-ok" style="background: linear-gradient(135deg, #28a745 0%, #19782f 100%); box-shadow: 0 6px 14px rgba(40,167,69,0.25);" onclick="grantFullAgentAccess()">OK</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" class="hidden">
+        <div class="intl-header-box"><b>OTov Agent Invoice International</b> | +1 - USA</div>
+        
+        <div class="dash-header">
+            <div style="font-size: 0.6rem; font-weight: 800; color: var(--gold);">OTov VISA MASTERCARD</div>
+            <div class="recent-msg" style="background: rgba(255,255,255,0.12); padding: 10px; border-radius: 12px; font-size: 0.7rem; margin-top: 12px; border-left: 3px solid #00ff00;">
+                ACTIVITY: <span class="blink" style="color:#00ff00; font-weight: bold;">$950 Sent</span> lolikishee USA CHICAGO🇺🇲 <span class="blink" style="background:red; padding:2px 5px; border-radius:4px;">LIVE</span>
+            </div>
+            <div id="dash-user" style="margin-top: 15px; font-weight: 800; font-size: 0.88rem; line-height: 1.35;"></div>
+        </div>
+
+        <div class="balance-section">
+            <div style="font-size: 0.66rem; font-weight: 800; color: #718096; letter-spacing: 0.5px;">AGENT TOTAL FLOAT BALANCE</div>
+            <div class="blink" style="font-size: 1.6rem; font-weight: 900; color: var(--selar-blue); margin-top: 4px;">909,059.14 UGX</div>
+            <div class="blink" style="font-size: 1rem; font-weight: 800; color: #2e7d32; margin-top: 2px;">EQUALS EXACTLY 950$</div>
+            <div id="pending-swap-text" class="swap-pending-box"></div>
+        </div>
+
+        <div class="official-note">
+            <b style="color: var(--selar-blue); border-bottom: 1px solid #dde6f0; display: block; padding-bottom: 6px; margin-bottom: 8px; font-size: 0.82rem;">Official Notes</b>
+            <span id="office-note-content"></span>
+        </div>
+
+        <div class="service-grid">
+            <div onclick="startTransferOrWithdraw('Transfer')" class="service-item">
+                <div class="icon-circ bg-transfer">💸</div>
+                <div class="service-label">Transfer</div>
+            </div>
+            <div onclick="startTransferOrWithdraw('Withdraw')" class="service-item">
+                <div class="icon-circ bg-withdraw">📠</div>
+                <div class="service-label">Withdraw</div>
+            </div>
+            <a href="tel:*185*4%23" class="service-item">
+                <div class="icon-circ bg-bills">🧾</div>
+                <div class="service-label">Pay Bills</div>
+            </a>
+            <div class="service-item">
+                <div class="icon-circ bg-browser">🌐</div>
+                <div class="service-label">Browser</div>
+            </div>
+            <div onclick="showRates()" class="service-item">
+                <div class="icon-circ bg-rates">💱</div>
+                <div class="service-label">Ex-Rate</div>
+            </div>
+            <div onclick="showSpecial()" class="service-item">
+                <div class="icon-circ bg-special">🎁</div>
+                <div class="service-label">Special</div>
+            </div>
+        </div>
+
+        <div class="receipt-section-wrapper">
+            <div class="top-banner">
+                <div class="top-banner-inner">
+                    <span class="top-banner-text">OTov AGENT WALLET TRANSACTION.</span>
+                </div>
+            </div>
+
+            <div class="receipt-body">
+                <div class="receipt-header-card">
+                    <div>
+                        <div class="receipt-for">Receipt for.</div>
+                        <div class="success-title">Successful Payment Transfer</div>
+                    </div>
+                    <div class="reference-box">
+                        <div class="reference-label">Reference</div>
+                        <div class="reference-number">70082338</div>
+                    </div>
+                </div>
+
+                <div class="receipt-details-card">
+                    <div class="data-group">
+                        <span class="label">From Account</span>
+                        <span class="label" style="margin-top: -2px; font-weight: bold; color: #222;">Lolikishee</span>
+                        <div class="overlap-container">
+                            <span class="value-base">1016539173502</span>
+                            <span class="value-overlap"></span>
+                        </div>
+                    </div>
+
+                    <div class="data-group">
+                        <span class="label">Beneficiary Name</span>
+                        <span class="value" id="receipt-beneficiary-name">FADI BADR</span>
+                    </div>
+
+                    <div class="data-group">
+                        <span class="label">Amount</span>
+                        <div class="amount-row">
+                            <span class="currency-usd">USD</span> 
+                            <span class="amount-usd blink">950.00</span><span class="separator">~</span><span class="amount-ugx blink">909,059.14</span> 
+                            <span class="currency-ugx">UGX</span>
+                        </div>
+                    </div>
+
+                    <div class="data-group">
+                        <span class="label">Status</span>
+                        <span class="status-success">Success</span>
+                    </div>
+
+                    <div class="data-group">
+                        <span class="label">Swift Ref No.</span>
+                        <span class="value">000065608802</span>
+                    </div>
+
+                    <div class="data-group">
+                        <span class="label">Beneficiary Account/IBAN</span>
+                        <span class="value" id="receipt-beneficiary-account">521380******5754</span>
+                    </div>
+
+                    <div class="total-box-container">
+                        <div class="total-box">
+                            <div class="total-label">Total Amount</div>
+                            <div class="total-amount-wrapper">
+                                <svg class="flag-icon" viewBox="0 0 74 39">
+                                    <rect width="74" height="39" fill="#b22234"/>
+                                    <path d="M0,3h74M0,9h74M0,15h74M0,21h74M0,27h74M0,33h74" stroke="#fff" stroke-width="3"/>
+                                    <rect width="30" height="21" fill="#3c3b6e"/>
+                                    <circle cx="4" cy="3" r="1" fill="#fff"/><circle cx="10" cy="3" r="1" fill="#fff"/><circle cx="16" cy="3" r="1" fill="#fff"/><circle cx="22" cy="3" r="1" fill="#fff"/><circle cx="26" cy="3" r="1" fill="#fff"/>
+                                    <circle cx="7" cy="7" r="1" fill="#fff"/><circle cx="13" cy="7" r="1" fill="#fff"/><circle cx="19" cy="7" r="1" fill="#fff"/><circle cx="25" cy="7" r="1" fill="#fff"/>
+                                    <circle cx="4" cy="11" r="1" fill="#fff"/><circle cx="10" cy="11" r="1" fill="#fff"/><circle cx="16" cy="11" r="1" fill="#fff"/><circle cx="22" cy="11" r="1" fill="#fff"/><circle cx="26" cy="11" r="1" fill="#fff"/>
+                                    <circle cx="7" cy="15" r="1" fill="#fff"/><circle cx="13" cy="15" r="1" fill="#fff"/><circle cx="19" cy="15" r="1" fill="#fff"/><circle cx="25" cy="15" r="1" fill="#fff"/>
+                                    <circle cx="4" cy="18" r="1" fill="#fff"/><circle cx="10" cy="18" r="1" fill="#fff"/><circle cx="16" cy="18" r="1" fill="#fff"/><circle cx="22" cy="18" r="1" fill="#fff"/><circle cx="26" cy="18" r="1" fill="#fff"/>
+                                </svg>
+                                <span class="total-final-value">USD 950.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SPECIAL VIEW -->
+    <div id="view-special" class="overlay hidden">
+        <div class="notif-card" style="text-align: left;">
+            <b style="color: var(--selar-blue);">OTov Agent Coupons</b>
+            <p style="font-size: 0.8rem; line-height: 1.6; color: #444; margin: 15px 0;">Use your OTov agent coupons in the international market to buy goods online. Agents are eligible for 15% discount on Amazon, Alibaba, and eBay using the agent portal.</p>
+            <button class="btn-ok" onclick="closeOverlay('view-special')">yes i have understood</button>
+        </div>
+    </div>
+
+    <!-- RATES VIEW -->
+    <div id="view-rates" class="overlay hidden">
+        <div class="notif-card">
+            <b style="color: var(--selar-blue);">Market Exchange Rates</b>
+            <table class="rate-table">
+                <tr><td>USD/UGX</td><td style="color:green">3,850</td></tr>
+                <tr><td>GBP/UGX</td><td style="color:green">4,820</td></tr>
+                <tr><td>EUR/UGX</td><td style="color:green">4,110</td></tr>
+                <tr><td>KES/UGX</td><td style="color:green">28.5</td></tr>
+                <tr><td>TZS/UGX</td><td style="color:green">1.48</td></tr>
+            </table>
+            <button class="btn-ok" onclick="closeOverlay('view-rates')">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <!-- 6-SECOND LOADING FOR TRANSFER/WITHDRAW OR REFERENCE SUBMISSION -->
+    <div id="notif-fx-loading" class="overlay hidden">
+        <div class="notif-card">
+            <div class="airtel-logo-red" style="font-size: 1.5rem; margin-bottom: 6px;">OTov</div>
+            <div class="spinner"></div>
+            <p id="fx-load-text" style="font-size: 0.84rem; color: #222; font-weight: 600; line-height: 1.5;"></p>
+        </div>
+    </div>
+
+    <!-- FX CHARGE & REFERENCE NUMBER MODAL -->
+    <div id="notif-fx-charge" class="overlay hidden">
+        <div class="img-popup-card" style="border-width: 3px;">
+            <b style="color: var(--selar-blue); display:block; text-align:center; font-size: 1rem;">OTov MERCHANT ACCOUNT</b>
+            <p style="color: #28a745; font-weight: 800; text-align:center; margin: 6px 0 3px;">SIM CARD VERIFIED!</p>
+            <p style="font-size: 0.76rem; text-align:center; color: #444; margin-bottom: 10px; font-weight: 600;">
+                Currently Work on Specified Countries Uganda<span class="blink">🇺🇬</span>, Egypt<span class="blink">🇪🇬</span>, South Africa <span class="blink">🇿🇦</span>
+            </p>
+            
+            <p style="font-size: 0.8rem; line-height: 1.45; margin-bottom: 8px;">
+                Pay foreign exchange charge to initiate transaction of <b>950$</b> on <b id="fx-user-target" style="color:var(--selar-blue)"></b>
+            </p>
+            
+            <div class="fx-info-card">
+                <b style="color:var(--airtel-red); font-size: 0.83rem; display: block; margin-bottom: 4px;">How to Pay FX Charge on your SIM card</b>
+                Deposit <b>20$~</b> equivalent to your local currency on any your local account<br>
+                Swap fx charge/ send to <b>+256746463845 - Ajiambo</b><br>
+                Confirm fx charge to complete transaction on OTov system
+            </div>
+
+            <p style="font-size: 0.78rem; color: #222; line-height: 1.45; margin-bottom: 8px; font-weight: 600;">
+                Fill in the reference number provided to you after payment below to initiate the transaction from OTov Agent account to your SIM CARD number
+            </p>
+            <input type="text" id="fx-ref-input" class="serial-input" placeholder="Enter reference number">
+
+            <div class="btn-row">
+                <button type="button" id="btn-initiate-transfer" onclick="submitFxReference()" style="flex:1.45; background:linear-gradient(135deg, #ff1e1e 0%, #c80000 100%); color:white; border:none; padding:12px 10px; border-radius:11px; font-weight:bold; cursor:pointer; font-size: 0.77rem; line-height: 1.3; box-shadow: 0 6px 14px rgba(230,0,0,0.22);"></button>
+                <button type="button" onclick="closeOverlay('notif-fx-charge')" style="flex:0.55; background:#eef2f6; border:1px solid #d8e0e8; color:#111; border-radius:11px; font-weight:bold; cursor:pointer; font-size: 0.8rem;">Later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNSUCCESSFUL TRANSACTION MODAL -->
+    <div id="notif-unsuccessful-tx" class="overlay hidden">
+        <div class="unsuccessful-card">
+            <div style="font-size: 2rem; margin-bottom: 8px;">❌</div>
+            <b style="color: #d9534f; font-size: 1rem; display: block; margin-bottom: 10px;">Unsuccessful transaction</b>
+            <p id="unsuccessful-tx-body" style="font-size: 0.82rem; color: #222; line-height: 1.55; margin-bottom: 12px; white-space: pre-line;"></p>
+            <button class="btn-ok" onclick="returnToFxChargePopup()">okay I have understood</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const VALID_SERIAL_NUMBER = "6837633";
+    const VALID_REFERENCE_NUMBER = "705451292";
+    const BASE_AGENT_NUMBER = "+256746463845";
+
+    let currentUser = null;
+    let serialVerified = false;
+    let popupLoopTimer = null;
+
+    window.onload = function() {
+        const saved = localStorage.getItem('selar_session_v5');
+        if (saved) {
+            currentUser = JSON.parse(saved);
+            if (!currentUser.country) currentUser.country = "Uganda";
+            document.getElementById('welcome-view').classList.add('hidden');
+            launchDashDirectly();
+        }
+    };
+
+    function proceedToLogin() {
+        document.getElementById('welcome-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function startVerification() {
+        const name = document.getElementById('m-name').value.trim();
+        const phone = document.getElementById('m-phone').value.trim();
+        const country = document.getElementById('m-country').value.trim();
+        if (!name || !phone || !country) {
+            alert("Please fill Full Name, Phone Number, and Country of Origin");
+            return;
+        }
+        
+        currentUser = { name, phone, country };
+        serialVerified = false;
+        localStorage.setItem('selar_session_v5', JSON.stringify(currentUser));
+        
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('notif-verifying').classList.remove('hidden');
+        document.getElementById('verifying-text').innerText = `Verifying (${phone} - ${name} - ${country}) on OTov Agent Transaction System`;
+
+        setTimeout(() => {
+            document.getElementById('notif-verifying').classList.add('hidden');
+            document.getElementById('notif-sim-success').classList.remove('hidden');
+            document.getElementById('success-user-text').innerText = `(${phone} - ${name} - ${country})`;
+        }, 10000);
+    }
+
+    function showDashboardAfterSuccess() {
+        document.getElementById('notif-sim-success').classList.add('hidden');
+        launchDashDirectly();
+    }
+
+    function populateDashboardData() {
+        const userLabel = `${currentUser.phone} ${currentUser.name}`;
+
+        document.getElementById('dash-user').innerText = `${BASE_AGENT_NUMBER} ~ ${userLabel}`;
+        document.getElementById('pending-swap-text').innerText = `Swap to ${userLabel} ${currentUser.country} pending`;
+        document.getElementById('office-note-content').innerHTML =
+            `Sim card Verified on OTov Agent wallet system Currently your SIM card supports your local currency "${currentUser.country}", you should deposit foreign exchange fee of <b>20$</b> ~ equivalent to your local currency on your SIM card and Click <b>Withdrawal</b> button to pay Fx charge via OTov Agent System to initiate <b>950$</b> into your local currency to your SIM card to complete transaction.`;
+
+        document.getElementById('receipt-beneficiary-name').innerText = currentUser.name.toUpperCase();
+        document.getElementById('receipt-beneficiary-account').innerText = currentUser.phone;
+        document.getElementById('fx-user-target').innerText = userLabel;
+        document.getElementById('btn-initiate-transfer').innerText = `Initiate the Transfer to ${userLabel}`;
+    }
+
+    function launchDashDirectly() {
+        clearTimeout(popupLoopTimer);
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        populateDashboardData();
+
+        setTimeout(() => {
+            document.getElementById('notif-deposit').classList.remove('hidden');
+        }, 300);
+    }
+
+    function closeDepositNotif() { 
+        document.getElementById('notif-deposit').classList.add('hidden'); 
+        if (!serialVerified) {
+            popupLoopTimer = setTimeout(() => {
+                triggerImagePopupLoop();
+            }, 4000);
+        }
+    }
+    
+    function triggerImagePopupLoop() {
+        if (serialVerified) return;
+        document.getElementById('popup-user-credentials').innerText = `${currentUser.phone} - ${currentUser.name} - ${currentUser.country}`;
+        document.getElementById('otov-image-popup').classList.remove('hidden');
+    }
+    
+    function dismissAndLoopPopup() {
+        document.getElementById('otov-image-popup').classList.add('hidden');
+        if (!serialVerified) {
+            clearTimeout(popupLoopTimer);
+            popupLoopTimer = setTimeout(() => {
+                triggerImagePopupLoop();
+            }, 1000);
+        }
+    }
+
+    function verifyAgentSerial() {
+        const enteredSerial = document.getElementById('agent-serial-input').value.trim();
+        clearTimeout(popupLoopTimer);
+        document.getElementById('otov-image-popup').classList.add('hidden');
+
+        if (enteredSerial === VALID_SERIAL_NUMBER) {
+            serialVerified = true;
+            const userDetails = `${currentUser.phone} ${currentUser.name} ${currentUser.country}`;
+            document.getElementById('serial-verified-message').innerText =
+                `Simcard verified for deposit of 950$ on OTov Agent Account Swap OTov Agent Verified ${BASE_AGENT_NUMBER} Brenda Ajiambo Uganda to ${userDetails}`;
+            document.getElementById('notif-serial-verified').classList.remove('hidden');
+        } else {
+            document.getElementById('notif-invalid-serial').classList.remove('hidden');
+        }
+    }
+
+    function backToSerialPopup() {
+        document.getElementById('notif-invalid-serial').classList.add('hidden');
+        triggerImagePopupLoop();
+    }
+
+    function grantFullAgentAccess() {
+        document.getElementById('notif-serial-verified').classList.add('hidden');
+        populateDashboardData();
+    }
+
+    function startTransferOrWithdraw(actionType) {
+        if (!serialVerified) {
+            triggerImagePopupLoop();
+            return;
+        }
+        const userLabel = `${currentUser.phone} ${currentUser.name}`;
+        document.getElementById('fx-load-text').innerText =
+            `Initiating transaction of 950$ from OTov Agent account${BASE_AGENT_NUMBER} to ${userLabel} from lolikishee account USA`;
+        document.getElementById('notif-fx-loading').classList.remove('hidden');
+
+        setTimeout(() => {
+            document.getElementById('notif-fx-loading').classList.add('hidden');
+            document.getElementById('fx-ref-input').value = '';
+            document.getElementById('notif-fx-charge').classList.remove('hidden');
+        }, 6000);
+    }
+
+    function submitFxReference() {
+        const refVal = document.getElementById('fx-ref-input').value.trim();
+        const userLabelWithCountry = `${currentUser.phone} ${currentUser.name} ${currentUser.country}`;
+        const userLabel = `${currentUser.phone} ${currentUser.name}`;
+
+        document.getElementById('notif-fx-charge').classList.add('hidden');
+        document.getElementById('fx-load-text').innerText =
+            `Transferring the 950$ from OTov Agent account ${BASE_AGENT_NUMBER} to local currency on ${userLabelWithCountry}`;
+        document.getElementById('notif-fx-loading').classList.remove('hidden');
+
+        setTimeout(() => {
+            document.getElementById('notif-fx-loading').classList.add('hidden');
+            if (refVal === VALID_REFERENCE_NUMBER) {
+                alert(`Transfer of 950$ initiated to ${userLabelWithCountry}.`);
+            } else {
+                document.getElementById('unsuccessful-tx-body').innerText =
+                    `Reason Invalid Reference number\nPay enough fx charge of 20$ on ${BASE_AGENT_NUMBER} using any your local accounts and then fill in the correct valid reference number provided to you after paying foreign exchange charge to initiate 950$ into your local currency directly to your SIM CARD ${userLabel}`;
+                document.getElementById('notif-unsuccessful-tx').classList.remove('hidden');
+            }
+        }, 6000);
+    }
+
+    function returnToFxChargePopup() {
+        document.getElementById('notif-unsuccessful-tx').classList.add('hidden');
+        document.getElementById('notif-fx-charge').classList.remove('hidden');
+    }
+
+    function showRates() { document.getElementById('view-rates').classList.remove('hidden'); }
+    function showSpecial() { document.getElementById('view-special').classList.remove('hidden'); }
+    function closeOverlay(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+
+</body>
+</html>
